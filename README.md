@@ -315,7 +315,3 @@ Khách **không cần đăng nhập** vẫn đặt món được; tra cứu đơ
 | Lỗi kết nối sau khi khởi động lại máy | Container đang tắt: `docker start sql2022`. |
 | `Bind for 0.0.0.0:1433 failed: port is already allocated` | Đã có container SQL Server khác dùng cổng 1433. Dùng container đó (`docker ps`), hoặc đổi thành `-p 1434:1433` và khai báo `DB_URL` với cổng 1434. |
 | `sqlcmd: no such file or directory` | Image cũ: đổi `mssql-tools18` thành `mssql-tools` và bỏ tham số `-C`. |
-
-## 8. Lưu ý
-
-Đây là đồ án học tập. Tên và hình ảnh thương hiệu chỉ dùng để chạy trên máy cá nhân phục vụ môn học, không dùng cho mục đích thương mại hay công khai. Muốn đổi tên cửa hàng, sửa `app.store-name` trong `application.properties`.
