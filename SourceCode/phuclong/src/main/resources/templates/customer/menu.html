@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Menu', 'customer')}"></head>
+<body class="customer" data-page="menu">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section">
+    <div class="menu-head">
+        <h1>Menu</h1>
+        <form class="search-box" id="searchForm" onsubmit="return false;">
+            <input type="search" id="keyword" placeholder="Tìm món, ví dụ: trà đào" th:value="${keyword}" aria-label="Tìm món">
+        </form>
+    </div>
+
+    <!-- Bộ lọc danh mục: JS tự tải lại từ /api/categories -->
+    <div class="category-tabs" id="categoryTabs"
+         th:attr="data-selected=${selectedCategoryId}">
+        <button type="button" class="tab active" data-category="">Tất cả</button>
+    </div>
+
+    <div id="menuMessage"></div>
+    <!-- Danh sách món: render bằng customer.js từ GET /api/products (không hard-code) -->
+    <div class="product-grid" id="productGrid">
+        <div class="loading">Đang tải menu...</div>
+    </div>
+</main>
+
+<!-- Hộp thoại chọn size / đá / đường / topping -->
+<div class="modal" id="optionModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="optionTitle">
+        <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
+        <div id="optionPanel"></div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

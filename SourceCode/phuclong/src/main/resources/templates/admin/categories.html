@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý danh mục', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('categories')}"></aside>
+    <main class="staff-main">
+        <div class="page-head"><h1>Danh mục</h1></div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="admin-split">
+            <div class="card table-wrap">
+                <table class="table">
+                    <thead><tr><th>Mã</th><th>Tên danh mục</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${categories}" th:classappend="${!c.isActive} ? 'row-muted'">
+                        <td th:text="${c.categoryId}">1</td>
+                        <td><strong th:text="${c.categoryName}">Tên</strong></td>
+                        <td th:text="${c.description}">Mô tả</td>
+                        <td><span class="badge" th:classappend="${c.isActive} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                  th:text="${c.isActive} ? 'Hiển thị' : 'Đang ẩn'">Hiển thị</span></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/categories(edit=${c.categoryId})}" class="btn btn-sm btn-outline">Sửa</a>
+                            <form th:action="@{/admin/categories/{id}/toggle(id=${c.categoryId})}" method="post" class="inline-form"
+                                  data-confirm="Ẩn danh mục sẽ ẩn toàn bộ món thuộc danh mục trên trang khách. Tiếp tục?">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${c.isActive} ? 'btn-warning' : 'btn-success'"
+                                        th:text="${c.isActive} ? 'Ẩn' : 'Hiện'">Ẩn</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <form th:action="@{/admin/categories/save}" th:object="${form}" method="post" class="card form" novalidate>
+                <h2 th:text="${form.categoryId == null ? 'Thêm danh mục' : 'Sửa danh mục #' + form.categoryId}">Thêm</h2>
+                <input type="hidden" th:field="*{categoryId}">
+                <label>Tên danh mục *
+                    <input type="text" th:field="*{categoryName}" maxlength="100" required>
+                    <small class="field-error" th:errors="*{categoryName}"></small>
+                </label>
+                <label>Mô tả
+                    <textarea th:field="*{description}" rows="3" maxlength="500"></textarea>
+                    <small class="field-error" th:errors="*{description}"></small>
+                </label>
+                <label class="checkbox"><input type="checkbox" th:field="*{isActive}"> Hiển thị</label>
+                <div class="form-actions">
+                    <a th:if="${form.categoryId != null}" th:href="@{/admin/categories}" class="btn btn-outline">Hủy sửa</a>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

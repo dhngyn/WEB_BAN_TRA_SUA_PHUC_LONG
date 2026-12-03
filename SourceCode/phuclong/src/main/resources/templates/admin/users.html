@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý tài khoản', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('users')}"></aside>
+    <main class="staff-main">
+        <div class="page-head"><h1>Tài khoản</h1></div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="admin-split">
+            <div class="card table-wrap">
+                <table class="table">
+                    <thead><tr><th>Mã</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Điện thoại</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${users}" th:classappend="${!u.isActive} ? 'row-muted'">
+                        <td th:text="${u.userId}">1</td>
+                        <td><code th:text="${u.username}">admin</code></td>
+                        <td th:text="${u.fullName}">Tên</td>
+                        <td th:text="${u.phone}">SĐT</td>
+                        <td><span class="badge" th:classappend="'role-' + ${u.role.name()}" th:text="${u.role.label}">Vai trò</span></td>
+                        <td th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td><span class="badge" th:classappend="${u.isActive} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                  th:text="${u.isActive} ? 'Hoạt động' : 'Đã khóa'">Hoạt động</span></td>
+                        <td>
+                            <form th:if="${currentUser == null or currentUser.userId != u.userId}"
+                                  th:action="@{/admin/users/{id}/toggle(id=${u.userId})}" method="post" class="inline-form"
+                                  data-confirm="Bạn chắc chắn muốn đổi trạng thái tài khoản này?">
+                                <button type="submit" class="btn btn-sm" th:classappend="${u.isActive} ? 'btn-warning' : 'btn-success'"
+                                        th:text="${u.isActive} ? 'Khóa' : 'Mở khóa'">Khóa</button>
+                            </form>
+                            <span th:if="${currentUser != null and currentUser.userId == u.userId}" class="muted small">(bạn)</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <form th:action="@{/admin/users/create}" th:object="${form}" method="post" class="card form" novalidate>
+                <h2>Tạo tài khoản nhân viên</h2>
+                <label>Tên đăng nhập *
+                    <input type="text" th:field="*{username}" required autocomplete="off">
+                    <small class="field-error" th:errors="*{username}"></small>
+                </label>
+                <label>Mật khẩu *
+                    <input type="password" th:field="*{password}" required autocomplete="new-password">
+                    <small class="field-error" th:errors="*{password}"></small>
+                </label>
+                <label>Họ tên *
+                    <input type="text" th:field="*{fullName}" required>
+                    <small class="field-error" th:errors="*{fullName}"></small>
+                </label>
+                <label>Số điện thoại
+                    <input type="tel" th:field="*{phone}">
+                    <small class="field-error" th:errors="*{phone}"></small>
+                </label>
+                <label>Vai trò *
+                    <select th:field="*{role}">
+                        <option value="STAFF">Nhân viên</option>
+                        <option value="MANAGER">Quản lý</option>
+                    </select>
+                    <small class="field-error" th:errors="*{role}"></small>
+                </label>
+                <button type="submit" class="btn btn-primary btn-block">Tạo tài khoản</button>
+            </form>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

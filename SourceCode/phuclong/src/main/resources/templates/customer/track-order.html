@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tra cứu đơn hàng', 'customer')}"></head>
+<body class="customer" data-page="track">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section narrow">
+    <h1>Tra cứu đơn hàng</h1>
+    <form id="trackForm" class="card form track-form">
+        <div class="form-row two">
+            <label>Mã đơn hàng
+                <input type="number" name="orderId" min="1" required th:value="${orderId}" placeholder="Ví dụ: 10">
+            </label>
+            <label>Số điện thoại đặt hàng
+                <input type="tel" name="phone" maxlength="11" th:value="${phone}" placeholder="09xxxxxxxx">
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Tra cứu</button>
+        <p class="muted small">Nếu đã đăng nhập, bạn có thể tra cứu đơn của mình mà không cần nhập số điện thoại.</p>
+    </form>
+    <div id="trackMessage"></div>
+    <!-- customer.js render chi tiết đơn + dòng thời gian trạng thái -->
+    <div id="orderResult"></div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kho nguyên liệu', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('inventory')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1>Kho nguyên liệu</h1>
+                <p class="muted">Tự động trừ kho theo công thức khi đơn chuyển sang "Đang pha chế".</p>
+            </div>
+            <div class="actions">
+                <a th:href="@{/staff/inventory/history}" class="btn btn-outline">🧾 Lịch sử phiếu kho</a>
+                <a th:if="${currentUser != null and currentUser.manager}" th:href="@{/admin/ingredients}"
+                   class="btn btn-outline">⚙️ Danh mục nguyên liệu</a>
+            </div>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="stat-grid">
+            <div class="stat-card"><span>Nguyên liệu đang dùng</span><strong th:text="${totalCount}">0</strong><small>loại</small></div>
+            <div class="stat-card stock-low-card"><span>Sắp hết</span><strong th:text="${lowCount}">0</strong><small>tồn ≤ mức tối thiểu</small></div>
+            <div class="stat-card stock-out-card"><span>Hết hàng</span><strong th:text="${outCount}">0</strong><small>tồn = 0</small></div>
+        </section>
+
+        <div class="admin-split">
+            <div class="card table-wrap">
+                <div class="card-head">
+                    <h2 th:text="${lowOnly} ? 'Nguyên liệu cần nhập thêm' : 'Tồn kho hiện tại'">Tồn kho</h2>
+                    <a th:if="${!lowOnly}" th:href="@{/staff/inventory(filter='low')}">Chỉ xem sắp hết / hết →</a>
+                    <a th:if="${lowOnly}" th:href="@{/staff/inventory}">Xem tất cả →</a>
+                </div>
+                <table class="table inventory-table">
+                    <thead><tr><th>Nguyên liệu</th><th class="num">Tồn</th><th class="num">Tối thiểu</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(ingredients)}"><td colspan="5" class="empty-state">Không có nguyên liệu nào cần nhập thêm.</td></tr>
+                    <tr th:each="i : ${ingredients}" th:classappend="${!i.isActive} ? 'row-muted'">
+                        <td><strong th:text="${i.ingredientName}">Hồng trà</strong></td>
+                        <td class="num"><strong th:text="${#numbers.formatDecimal(i.stockQuantity, 1, 'POINT', 0, 'COMMA')}">0</strong>
+                            <small th:text="${i.unit}">g</small></td>
+                        <td class="num" th:text="${#numbers.formatDecimal(i.minStock, 1, 'POINT', 0, 'COMMA')} + ' ' + ${i.unit}">0</td>
+                        <td>
+                            <span th:if="${!i.isActive}" class="badge badge-CANCELLED">Ngừng dùng</span>
+                            <span th:if="${i.isActive and i.stockLevel == 'OUT'}" class="badge stock-OUT">Hết hàng</span>
+                            <span th:if="${i.isActive and i.stockLevel == 'LOW'}" class="badge stock-LOW">Sắp hết</span>
+                            <span th:if="${i.isActive and i.stockLevel == 'OK'}" class="badge badge-COMPLETED">Đủ dùng</span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/staff/inventory(ingredientId=${i.ingredientId}, filter=${lowOnly ? 'low' : null})} + '#stockForms'"
+                               class="btn btn-sm btn-outline">Nhập</a>
+                            <a th:href="@{/staff/inventory/history(ingredientId=${i.ingredientId})}" class="btn btn-sm btn-link">Lịch sử</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="stockForms" class="stack">
+                <form th:action="@{/staff/inventory/import}" th:object="${importForm}" method="post" class="card form" novalidate>
+                    <h2>📥 Phiếu nhập kho</h2>
+                    <label>Nguyên liệu *
+                        <select th:field="*{ingredientId}" required>
+                            <option value="">-- Chọn nguyên liệu --</option>
+                            <option th:each="i : ${activeIngredients}" th:value="${i.ingredientId}"
+                                    th:text="${i.ingredientName} + ' (' + ${i.unit} + ')'">Hồng trà (g)</option>
+                        </select>
+                    </label>
+                    <div class="form-row">
+                        <label>Số lượng nhập *
+                            <input type="number" th:field="*{quantity}" min="0.01" step="0.01" required>
+                        </label>
+                        <label>Đơn giá nhập (đ / đơn vị)
+                            <input type="number" th:field="*{unitCost}" min="0" step="1">
+                        </label>
+                    </div>
+                    <label>Nhà cung cấp
+                        <select th:field="*{supplierId}">
+                            <option value="">-- Theo nhà cung cấp mặc định --</option>
+                            <option th:each="s : ${suppliers}" th:value="${s.supplierId}" th:text="${s.supplierName}">NCC</option>
+                        </select>
+                    </label>
+                    <label>Ghi chú
+                        <input type="text" th:field="*{note}" maxlength="500" placeholder="Ví dụ: Hóa đơn số 123">
+                    </label>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary">Nhập kho</button></div>
+                </form>
+
+                <form th:if="${currentUser != null and currentUser.manager}" th:action="@{/admin/inventory/adjust}"
+                      th:object="${adjustForm}" method="post" class="card form" novalidate
+                      data-confirm="Điều chỉnh sẽ đặt tồn kho bằng số thực tế bạn nhập. Tiếp tục?">
+                    <h2>📋 Kiểm kê / điều chỉnh</h2>
+                    <p class="muted small">Nhập số lượng đếm được thực tế; hệ thống tự ghi phần chênh lệch (hao hụt, hư hỏng, hết hạn...).</p>
+                    <label>Nguyên liệu *
+                        <select th:field="*{ingredientId}" required>
+                            <option value="">-- Chọn nguyên liệu --</option>
+                            <option th:each="i : ${activeIngredients}" th:value="${i.ingredientId}"
+                                    th:text="${i.ingredientName} + ' – đang có ' + ${#numbers.formatDecimal(i.stockQuantity, 1, 'POINT', 0, 'COMMA')} + ' ' + ${i.unit}">Hồng trà</option>
+                        </select>
+                    </label>
+                    <label>Số lượng thực tế *
+                        <input type="number" th:field="*{actualQuantity}" min="0" step="0.01" required>
+                    </label>
+                    <label>Lý do *
+                        <input type="text" th:field="*{reason}" maxlength="500" required placeholder="Ví dụ: Kiểm kê cuối ngày, hỏng 1 gói">
+                    </label>
+                    <div class="form-actions"><button type="submit" class="btn btn-warning">Lưu điều chỉnh</button></div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Màn hình pha chế', 'admin')}"></head>
+<body class="staff" data-page="kitchen">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('kitchen')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1>Màn hình pha chế</h1>
+                <p class="muted">Đơn cũ hiển thị trước • tự làm mới mỗi 15 giây • <span id="lastRefresh">--:--</span></p>
+            </div>
+            <button type="button" class="btn btn-outline" id="refreshBtn">↻ Làm mới</button>
+        </div>
+        <div id="kitchenMessage"></div>
+        <div class="kitchen-board">
+            <section>
+                <h2 class="kcol-title">Đã xác nhận</h2>
+                <div class="kcol" data-kcol="CONFIRMED"></div>
+            </section>
+            <section>
+                <h2 class="kcol-title">Đang pha chế</h2>
+                <div class="kcol" data-kcol="PREPARING"></div>
+            </section>
+            <section>
+                <h2 class="kcol-title">Sẵn sàng</h2>
+                <div class="kcol" data-kcol="READY"></div>
+            </section>
+        </div>
+    </main>
+</div>
+<!-- Dùng lại hộp thoại giao hàng như trang đơn hàng -->
+<div class="modal" id="deliveryModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog small" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
+        <h3>Giao đơn <span data-order-label></span></h3>
+        <form id="deliveryForm" class="form">
+            <label>Đơn vị giao hàng *
+                <select name="partnerId" required></select>
+            </label>
+            <label>Mã vận đơn (nếu có)
+                <input type="text" name="trackingCode" maxlength="50">
+            </label>
+            <label>Phí giao (đ)
+                <input type="number" name="shippingFee" min="0" step="1000" value="0">
+            </label>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-close>Đóng</button>
+                <button type="submit" class="btn btn-primary">Bàn giao</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="toastHost" class="toast-host"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/staff.js}"></script>
+</body>
+</html>

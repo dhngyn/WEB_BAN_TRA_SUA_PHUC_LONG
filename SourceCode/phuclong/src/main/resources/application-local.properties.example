@@ -1,0 +1,6 @@
+# Copy file này thành application-local.properties (cùng thư mục)
+# rồi điền tài khoản SQL Server của máy bạn. KHÔNG commit file đó lên Git.
+spring.datasource.username=sa
+spring.datasource.password=Mat_khau_SQL_Server_cua_ban
+# Bật dòng dưới nếu muốn xem câu SQL Hibernate sinh ra
+# spring.jpa.show-sql=true

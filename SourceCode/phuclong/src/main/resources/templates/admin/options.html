@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Size, topping, giao hàng', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('options')}"></aside>
+    <main class="staff-main">
+        <div class="page-head"><h1>Size, topping &amp; đơn vị giao hàng</h1></div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- ===== SIZE ===== -->
+        <section class="admin-split">
+            <div class="card table-wrap">
+                <h2>Size ly</h2>
+                <table class="table">
+                    <thead><tr><th>Thứ tự</th><th>Size</th><th class="num">Phụ thu</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${sizes}" th:classappend="${!s.isActive} ? 'row-muted'">
+                        <td th:text="${s.sortOrder}">1</td>
+                        <td><strong th:text="${s.sizeName}">M</strong></td>
+                        <td class="num" th:text="'+' + ${#numbers.formatDecimal(s.extraPrice, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                        <td><span class="badge" th:classappend="${s.isActive} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                  th:text="${s.isActive} ? 'Đang áp dụng' : 'Tắt'">Bật</span></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/options(editSize=${s.sizeId})}" class="btn btn-sm btn-outline">Sửa</a>
+                            <form th:action="@{/admin/options/sizes/{id}/toggle(id=${s.sizeId})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-sm" th:classappend="${s.isActive} ? 'btn-warning' : 'btn-success'"
+                                        th:text="${s.isActive} ? 'Tắt' : 'Bật'">Tắt</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <form th:action="@{/admin/options/sizes/save}" th:object="${sizeForm}" method="post" class="card form" novalidate>
+                <h2 th:text="${sizeForm.sizeId == null ? 'Thêm size' : 'Sửa size'}">Thêm size</h2>
+                <input type="hidden" th:field="*{sizeId}">
+                <label>Tên size *
+                    <input type="text" th:field="*{sizeName}" maxlength="20" required placeholder="Ví dụ: XL">
+                    <small class="field-error" th:errors="*{sizeName}"></small>
+                </label>
+                <label>Phụ thu (đ) *
+                    <input type="number" th:field="*{extraPrice}" min="0" step="1000" required>
+                    <small class="field-error" th:errors="*{extraPrice}"></small>
+                </label>
+                <label>Thứ tự hiển thị *
+                    <input type="number" th:field="*{sortOrder}" required>
+                    <small class="field-error" th:errors="*{sortOrder}"></small>
+                </label>
+                <label class="checkbox"><input type="checkbox" th:field="*{isActive}"> Đang áp dụng</label>
+                <div class="form-actions">
+                    <a th:if="${sizeForm.sizeId != null}" th:href="@{/admin/options}" class="btn btn-outline">Hủy sửa</a>
+                    <button type="submit" class="btn btn-primary">Lưu size</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===== TOPPING ===== -->
+        <section class="admin-split">
+            <div class="card table-wrap">
+                <h2>Topping</h2>
+                <table class="table">
+                    <thead><tr><th>Mã</th><th>Topping</th><th class="num">Giá</th><th>Nguyên liệu / phần</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${toppings}" th:classappend="${!t.isAvailable} ? 'row-muted'">
+                        <td th:text="${t.toppingId}">1</td>
+                        <td><strong th:text="${t.toppingName}">Trân châu</strong></td>
+                        <td class="num" th:text="${#numbers.formatDecimal(t.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                        <td class="small" th:text="${t.ingredient != null}
+                                ? ${t.ingredient.ingredientName} + ' ' + ${t.ingredientQuantity.stripTrailingZeros().toPlainString()} + ' ' + ${t.ingredient.unit}
+                                : 'Không trừ kho'">Trân châu 50 g</td>
+                        <td><span class="badge" th:classappend="${t.isAvailable} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                  th:text="${t.isAvailable} ? 'Đang bán' : 'Tạm hết'">Đang bán</span></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/options(editTopping=${t.toppingId})}" class="btn btn-sm btn-outline">Sửa</a>
+                            <form th:action="@{/admin/options/toppings/{id}/toggle(id=${t.toppingId})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-sm" th:classappend="${t.isAvailable} ? 'btn-warning' : 'btn-success'"
+                                        th:text="${t.isAvailable} ? 'Tạm hết' : 'Mở bán'">Tạm hết</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <form th:action="@{/admin/options/toppings/save}" th:object="${toppingForm}" method="post" class="card form" novalidate>
+                <h2 th:text="${toppingForm.toppingId == null ? 'Thêm topping' : 'Sửa topping'}">Thêm topping</h2>
+                <input type="hidden" th:field="*{toppingId}">
+                <label>Tên topping *
+                    <input type="text" th:field="*{toppingName}" maxlength="100" required>
+                    <small class="field-error" th:errors="*{toppingName}"></small>
+                </label>
+                <label>Giá (đ) *
+                    <input type="number" th:field="*{price}" min="0" step="1000" required>
+                    <small class="field-error" th:errors="*{price}"></small>
+                </label>
+                <div class="form-row">
+                    <label>Nguyên liệu trừ kho
+                        <select th:field="*{ingredientId}">
+                            <option value="">-- Không trừ kho --</option>
+                            <option th:each="i : ${ingredients}" th:value="${i.ingredientId}"
+                                    th:text="${i.ingredientName} + ' (' + ${i.unit} + ')'">Trân châu (g)</option>
+                        </select>
+                        <small class="field-error" th:errors="*{ingredientId}"></small>
+                    </label>
+                    <label>Định lượng / 1 phần
+                        <input type="number" th:field="*{ingredientQuantity}" min="0.01" step="0.01">
+                        <small class="field-error" th:errors="*{ingredientQuantity}"></small>
+                    </label>
+                </div>
+                <label class="checkbox"><input type="checkbox" th:field="*{isAvailable}"> Đang bán</label>
+                <div class="form-actions">
+                    <a th:if="${toppingForm.toppingId != null}" th:href="@{/admin/options}" class="btn btn-outline">Hủy sửa</a>
+                    <button type="submit" class="btn btn-primary">Lưu topping</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===== ĐƠN VỊ GIAO HÀNG ===== -->
+        <section class="admin-split">
+            <div class="card table-wrap">
+                <h2>Đơn vị giao hàng</h2>
+                <p class="muted small">Chỉ dùng để ghi nhận thủ công ai giao đơn; hệ thống không tích hợp API của đối tác.</p>
+                <table class="table">
+                    <thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Điện thoại</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${partners}" th:classappend="${!p.isActive} ? 'row-muted'">
+                        <td th:text="${p.partnerId}">1</td>
+                        <td><strong th:text="${p.partnerName}">Tên</strong></td>
+                        <td th:text="${p.partnerType.label}">Loại</td>
+                        <td th:text="${p.contactPhone}">SĐT</td>
+                        <td><span class="badge" th:classappend="${p.isActive} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                  th:text="${p.isActive} ? 'Hoạt động' : 'Tắt'">Hoạt động</span></td>
+                        <td class="actions">
+                            <a th:href="@{/admin/options(editPartner=${p.partnerId})}" class="btn btn-sm btn-outline">Sửa</a>
+                            <form th:action="@{/admin/options/partners/{id}/toggle(id=${p.partnerId})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-sm" th:classappend="${p.isActive} ? 'btn-warning' : 'btn-success'"
+                                        th:text="${p.isActive} ? 'Tắt' : 'Bật'">Tắt</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <form th:action="@{/admin/options/partners/save}" th:object="${partnerForm}" method="post" class="card form" novalidate>
+                <h2 th:text="${partnerForm.partnerId == null ? 'Thêm đơn vị giao' : 'Sửa đơn vị giao'}">Thêm</h2>
+                <input type="hidden" th:field="*{partnerId}">
+                <label>Tên đơn vị *
+                    <input type="text" th:field="*{partnerName}" maxlength="100" required>
+                    <small class="field-error" th:errors="*{partnerName}"></small>
+                </label>
+                <label>Loại *
+                    <select th:field="*{partnerType}">
+                        <option th:each="t : ${partnerTypes}" th:value="${t.name()}" th:text="${t.label}">Loại</option>
+                    </select>
+                    <small class="field-error" th:errors="*{partnerType}"></small>
+                </label>
+                <label>Số điện thoại liên hệ
+                    <input type="tel" th:field="*{contactPhone}" maxlength="11">
+                    <small class="field-error" th:errors="*{contactPhone}"></small>
+                </label>
+                <label class="checkbox"><input type="checkbox" th:field="*{isActive}"> Đang hoạt động</label>
+                <div class="form-actions">
+                    <a th:if="${partnerForm.partnerId != null}" th:href="@{/admin/options}" class="btn btn-outline">Hủy sửa</a>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

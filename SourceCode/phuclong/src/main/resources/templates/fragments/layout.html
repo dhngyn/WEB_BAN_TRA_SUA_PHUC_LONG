@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Các fragment dùng chung cho mọi trang (Người 1 + Người 3 + Người 5).
+  - head(title, css) : thẻ <head> chung (css = customer | admin), có meta CSRF để JavaScript gửi kèm khi gọi API
+  - customerHeader   : thanh điều hướng phía khách
+  - footer           : chân trang
+  - staffSidebar     : menu khu vực nhân viên / quản trị
+  - flash            : thông báo thành công / lỗi sau khi chuyển trang
+-->
+<head th:fragment="head(title, css)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}">
+    <title th:text="${title} + ' | ' + ${storeName}">Trang</title>
+    <link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/{c}.css(c=${css})}">
+</head>
+<body>
+
+<header th:fragment="customerHeader" class="site-header">
+    <div class="container header-inner">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/logo-leaf.svg}" alt="" class="brand-icon">
+            <span>
+                <strong th:text="${storeName}">Cửa hàng</strong>
+                <small th:text="${storeTagline}">Đặt món trực tuyến</small>
+            </span>
+        </a>
+        <button class="nav-toggle" type="button" aria-label="Mở menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+        <nav class="main-nav">
+            <a th:href="@{/}">Trang chủ</a>
+            <a th:href="@{/customer/menu}">Menu</a>
+            <a th:href="@{/customer/orders/track}">Tra cứu đơn</a>
+            <a th:if="${currentUser != null and currentUser.role.name() == 'CUSTOMER'}"
+               th:href="@{/customer/account/orders}">Đơn của tôi</a>
+            <a th:if="${currentUser != null and currentUser.staff}" th:href="@{/staff/dashboard}">Khu nhân viên</a>
+            <a th:href="@{/customer/cart}" class="cart-link">
+                🛒 Giỏ hàng <span class="cart-count" data-cart-count>0</span>
+            </a>
+            <th:block th:if="${currentUser == null}">
+                <a th:href="@{/login}" class="btn btn-sm btn-outline">Đăng nhập</a>
+            </th:block>
+            <th:block th:if="${currentUser != null}">
+                <span class="nav-user" th:text="'Xin chào, ' + ${currentUser.fullName}">Xin chào</span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-outline">Đăng xuất</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <strong th:text="${storeName}">Cửa hàng</strong>
+            <p>Website đặt trà sữa trực tuyến - đồ án môn Java Web.</p>
+            <p class="muted">Menu và giá trên website là dữ liệu demo, không phải giá chính thức.</p>
+        </div>
+        <div>
+            <strong>Liên kết</strong>
+            <p><a th:href="@{/customer/menu}">Xem menu</a></p>
+            <p><a th:href="@{/customer/orders/track}">Tra cứu đơn hàng</a></p>
+        </div>
+        <div>
+            <strong>Giờ mở cửa</strong>
+            <p>07:00 - 22:00 mỗi ngày</p>
+        </div>
+    </div>
+</footer>
+
+<aside th:fragment="staffSidebar(active)" class="staff-sidebar">
+    <a th:href="@{/staff/dashboard}" class="sidebar-brand">
+        <img th:src="@{/images/logo-leaf.svg}" alt="" class="brand-icon">
+        <span th:text="${storeName}">Cửa hàng</span>
+    </a>
+    <div class="sidebar-section">Vận hành</div>
+    <a th:href="@{/staff/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">📊 Tổng quan</a>
+    <a th:href="@{/staff/orders}" th:classappend="${active == 'orders'} ? 'active'">🧾 Đơn hàng</a>
+    <a th:href="@{/staff/kitchen}" th:classappend="${active == 'kitchen'} ? 'active'">🍵 Pha chế</a>
+    <a th:href="@{/staff/inventory}" th:classappend="${active == 'inventory'} ? 'active'">📦 Kho nguyên liệu</a>
+    <th:block th:if="${currentUser != null and currentUser.manager}">
+        <a th:href="@{/staff/reports}" th:classappend="${active == 'reports'} ? 'active'">📈 Báo cáo</a>
+        <div class="sidebar-section">Quản trị</div>
+        <a th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'">🥤 Sản phẩm</a>
+        <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'">📂 Danh mục</a>
+        <a th:href="@{/admin/options}" th:classappend="${active == 'options'} ? 'active'">⚙️ Size, topping, giao hàng</a>
+        <a th:href="@{/admin/ingredients}" th:classappend="${active == 'ingredients'} ? 'active'">🧂 Nguyên liệu, nhà cung cấp</a>
+        <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">👤 Tài khoản</a>
+    </th:block>
+    <div class="sidebar-section">Khác</div>
+    <a th:href="@{/}" target="_blank">🌐 Xem trang khách</a>
+    <div class="sidebar-user" th:if="${currentUser != null}">
+        <div>
+            <strong th:text="${currentUser.fullName}">Tên</strong>
+            <small th:text="${currentUser.role.label}">Vai trò</small>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-light">Đăng xuất</button>
+        </form>
+    </div>
+</aside>
+
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Thành công</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Lỗi</div>
+</div>
+
+</body>
+</html>

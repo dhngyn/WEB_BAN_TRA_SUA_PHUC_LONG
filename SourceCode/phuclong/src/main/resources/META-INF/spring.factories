@@ -1,0 +1,3 @@
+# Thông báo lỗi kết nối SQL Server dễ hiểu khi khởi động (TC12)
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+com.phuclong.config.DatabaseConnectionFailureAnalyzer

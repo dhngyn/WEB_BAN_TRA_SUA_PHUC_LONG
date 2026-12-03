@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan', 'admin')}"></head>
+<body class="staff" data-page="dashboard" th:attr="data-manager=${currentUser != null and currentUser.manager}">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('dashboard')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1>Tổng quan hôm nay</h1>
+                <p class="muted">Tự làm mới mỗi 15 giây • <span id="lastRefresh">--:--</span></p>
+            </div>
+            <button type="button" class="btn btn-outline" id="refreshBtn">↻ Làm mới</button>
+        </div>
+        <div id="dashMessage"></div>
+
+        <!-- Thẻ số liệu -->
+        <section class="stat-grid" id="statGrid">
+            <div class="stat-card highlight"><span>Chờ xác nhận</span><strong data-stat="pendingAll">0</strong><small>tất cả các ngày</small></div>
+            <div class="stat-card"><span>Đang xử lý</span><strong data-stat="activeAll">0</strong><small>đã xác nhận → đang giao</small></div>
+            <div class="stat-card"><span>Đơn hôm nay</span><strong data-stat="todayTotal">0</strong><small>mọi trạng thái</small></div>
+            <div class="stat-card"><span>Hoàn tất hôm nay</span><strong data-stat="COMPLETED">0</strong><small>đơn</small></div>
+            <div class="stat-card"><span>Đã hủy hôm nay</span><strong data-stat="CANCELLED">0</strong><small>đơn</small></div>
+            <div class="stat-card" th:if="${currentUser != null and currentUser.manager}">
+                <span>Doanh thu hôm nay</span><strong data-stat="revenue">0đ</strong><small>chỉ tính đơn hoàn tất</small>
+            </div>
+        </section>
+
+        <div class="dash-grid">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Đơn chờ xác nhận</h2>
+                    <a th:href="@{/staff/orders(status='PENDING')}">Xem tất cả →</a>
+                </div>
+                <div id="pendingList"><div class="loading">Đang tải...</div></div>
+            </section>
+            <section class="card" th:if="${currentUser != null and currentUser.manager}">
+                <div class="card-head">
+                    <h2>Doanh thu 7 ngày</h2>
+                    <a th:href="@{/staff/reports}">Báo cáo chi tiết →</a>
+                </div>
+                <div id="revenueChart" class="bar-chart"><div class="loading">Đang tải...</div></div>
+            </section>
+            <section class="card">
+                <div class="card-head">
+                    <h2>Nguyên liệu sắp hết</h2>
+                    <a th:href="@{/staff/inventory(filter='low')}">Kho nguyên liệu →</a>
+                </div>
+                <p th:if="${#lists.isEmpty(lowStock)}" class="muted">Tất cả nguyên liệu đều đủ dùng.</p>
+                <div th:each="i : ${lowStock}" class="pending-item">
+                    <div><strong th:text="${i.ingredientName}">Bột matcha</strong>
+                        <small th:text="'Tối thiểu ' + ${#numbers.formatDecimal(i.minStock, 1, 'POINT', 0, 'COMMA')} + ' ' + ${i.unit}">Tối thiểu</small></div>
+                    <span class="badge" th:classappend="${i.stockLevel == 'OUT'} ? 'stock-OUT' : 'stock-LOW'"
+                          th:text="${i.stockLevel == 'OUT'} ? 'Hết hàng' : 'Còn ' + ${#numbers.formatDecimal(i.stockQuantity, 1, 'POINT', 0, 'COMMA')} + ' ' + ${i.unit}">Còn</span>
+                </div>
+            </section>
+            <section class="card" th:unless="${currentUser != null and currentUser.manager}">
+                <div class="card-head"><h2>Đơn đang xử lý</h2>
+                    <a th:href="@{/staff/kitchen}">Màn hình pha chế →</a></div>
+                <div id="activeStatusList"></div>
+            </section>
+        </div>
+    </main>
+</div>
+<div id="toastHost" class="toast-host"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/staff.js}"></script>
+</body>
+</html>

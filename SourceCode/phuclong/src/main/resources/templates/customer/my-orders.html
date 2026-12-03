@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn của tôi', 'customer')}"></head>
+<body class="customer" data-page="my-orders">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section">
+    <h1>Đơn hàng của tôi</h1>
+    <div id="myOrdersMessage"></div>
+    <!-- customer.js tải GET /api/me/orders -->
+    <div class="table-wrap card">
+        <table class="table">
+            <thead>
+            <tr><th>Mã đơn</th><th>Thời gian</th><th>Món</th><th>Hình thức</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr>
+            </thead>
+            <tbody id="myOrdersBody"><tr><td colspan="7" class="loading">Đang tải...</td></tr></tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

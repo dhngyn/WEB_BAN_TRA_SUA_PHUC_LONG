@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý sản phẩm', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('products')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <h1>Sản phẩm</h1>
+            <a th:href="@{/admin/products/new}" class="btn btn-primary">+ Thêm sản phẩm</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form class="filter-bar" th:action="@{/admin/products}" method="get">
+            <label>Danh mục
+                <select name="categoryId" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}"
+                            th:selected="${c.categoryId == categoryId}">Danh mục</option>
+                </select>
+            </label>
+            <label>Tên món <input type="search" name="keyword" th:value="${keyword}" placeholder="Tìm theo tên"></label>
+            <button type="submit" class="btn btn-sm btn-outline">Lọc</button>
+        </form>
+
+        <div class="card table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Ảnh</th><th>Mã</th><th>Tên món</th><th>Danh mục</th><th class="num">Giá</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}" th:classappend="${!p.isAvailable} ? 'row-muted'">
+                    <td><img th:src="${p.imageUrl}" alt="" class="thumb-sm"
+                             onerror="this.onerror=null;this.src='/images/default-drink.svg'"></td>
+                    <td th:text="${p.productId}">1</td>
+                    <td>
+                        <strong th:text="${p.productName}">Tên</strong>
+                        <div class="muted small" th:text="${p.description}">Mô tả</div>
+                    </td>
+                    <td th:text="${p.categoryName}">Danh mục</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                    <td>
+                        <span class="badge" th:classappend="${p.isAvailable} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                              th:text="${p.isAvailable} ? 'Đang bán' : 'Đang ẩn'">Đang bán</span>
+                    </td>
+                    <td class="actions">
+                        <a th:href="@{/admin/products/{id}/edit(id=${p.productId})}" class="btn btn-sm btn-outline">Sửa</a>
+                        <a th:href="@{/admin/products/{id}/recipe(id=${p.productId})}" class="btn btn-sm btn-outline"
+                           th:classappend="${recipeCounts[p.productId] == null} ? 'btn-warning'"
+                           th:text="${recipeCounts[p.productId] == null} ? 'Thêm công thức' : 'Công thức'">Công thức</a>
+                        <form th:action="@{/admin/products/{id}/toggle(id=${p.productId})}" method="post" class="inline-form"
+                              data-confirm="Bạn chắc chắn muốn đổi trạng thái bán của món này?">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${p.isAvailable} ? 'btn-warning' : 'btn-success'"
+                                    th:text="${p.isAvailable} ? 'Ẩn' : 'Mở bán'">Ẩn</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(products)}"><td colspan="7" class="empty-state">Không có sản phẩm phù hợp.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

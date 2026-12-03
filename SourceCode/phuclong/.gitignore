@@ -1,0 +1,19 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Cấu hình local chứa mật khẩu - KHÔNG commit
+src/main/resources/application-local.properties
+application-local.properties
+
+# Ảnh upload khi chạy thử
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.log

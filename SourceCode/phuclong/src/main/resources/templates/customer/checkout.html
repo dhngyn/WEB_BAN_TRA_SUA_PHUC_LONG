@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đặt hàng', 'customer')}"></head>
+<body class="customer" data-page="checkout"
+      th:attr="data-logged-in=${currentUser != null and currentUser.role.name() == 'CUSTOMER'}">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section">
+    <h1>Thông tin đặt hàng</h1>
+    <div id="checkoutMessage"></div>
+    <div class="cart-layout">
+        <form id="checkoutForm" class="card form" novalidate>
+            <div class="form-row two">
+                <label>Họ tên người nhận *
+                    <input type="text" name="customerName" maxlength="120" required autocomplete="name">
+                    <small class="field-error" data-error-for="customerName"></small>
+                </label>
+                <label>Số điện thoại *
+                    <input type="tel" name="phone" maxlength="11" required placeholder="09xxxxxxxx" autocomplete="tel">
+                    <small class="field-error" data-error-for="phone"></small>
+                </label>
+            </div>
+            <fieldset class="form-row">
+                <legend>Hình thức nhận hàng</legend>
+                <div class="choice-group">
+                    <label class="choice"><input type="radio" name="deliveryMethod" value="DELIVERY" checked> Giao tận nơi</label>
+                    <label class="choice"><input type="radio" name="deliveryMethod" value="PICKUP"> Nhận tại cửa hàng</label>
+                </div>
+            </fieldset>
+            <label class="form-row" id="addressRow">Địa chỉ giao hàng *
+                <textarea name="deliveryAddress" rows="2" maxlength="500" placeholder="Số nhà, đường, phường/xã, quận/huyện"></textarea>
+                <small class="field-error" data-error-for="deliveryAddress"></small>
+            </label>
+            <label class="form-row">Ghi chú cho cửa hàng
+                <textarea name="note" rows="2" maxlength="500" placeholder="Ví dụ: gọi trước khi giao"></textarea>
+                <small class="field-error" data-error-for="note"></small>
+            </label>
+            <p class="muted small" th:if="${currentUser == null}">
+                Bạn có thể đặt hàng không cần tài khoản. <a th:href="@{/login}">Đăng nhập</a> để xem lại lịch sử đơn.
+            </p>
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn">Đặt hàng</button>
+        </form>
+
+        <aside class="cart-summary card">
+            <h3>Đơn hàng của bạn</h3>
+            <div id="checkoutItems"><div class="loading">Đang tính giá...</div></div>
+            <div class="summary-row total"><span>Tổng cộng</span><strong id="checkoutTotal">0đ</strong></div>
+            <a th:href="@{/customer/cart}" class="btn btn-link btn-block">← Sửa giỏ hàng</a>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

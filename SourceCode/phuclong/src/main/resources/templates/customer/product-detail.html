@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.productName}, 'customer')}"></head>
+<body class="customer" data-page="product-detail" th:attr="data-product-id=${product.productId}">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section">
+    <nav class="breadcrumb">
+        <a th:href="@{/}">Trang chủ</a> /
+        <a th:href="@{/customer/menu}">Menu</a> /
+        <a th:href="@{/customer/menu(categoryId=${product.categoryId})}" th:text="${product.categoryName}">Danh mục</a> /
+        <span th:text="${product.productName}">Món</span>
+    </nav>
+    <div class="detail-layout">
+        <div class="detail-image">
+            <img th:src="${product.imageUrl}" th:alt="${product.productName}"
+                 onerror="this.onerror=null;this.src='/images/default-drink.svg'">
+        </div>
+        <div class="detail-info">
+            <!-- customer.js render bảng chọn tùy chọn vào đây -->
+            <div id="optionPanel"><div class="loading">Đang tải tùy chọn...</div></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

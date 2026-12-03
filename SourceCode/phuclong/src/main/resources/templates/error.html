@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Trang lỗi chung của Spring Boot cho các trang HTML (404, 500...) -->
+<head th:replace="~{fragments/layout :: head('Có lỗi xảy ra', 'customer')}"></head>
+<body class="customer">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+<main class="container section error-page">
+    <div class="error-code" th:text="${status}">404</div>
+    <h1 th:if="${status == 404}">Không tìm thấy trang hoặc dữ liệu</h1>
+    <h1 th:if="${status == 403}">Bạn không có quyền truy cập</h1>
+    <h1 th:if="${status != 404 and status != 403}">Đã có lỗi xảy ra</h1>
+    <p th:if="${status == 404}" th:text="${message != null and message != '' and message != 'No message available' ? message : 'Đường dẫn không tồn tại hoặc món đã ngừng bán.'}">Mô tả</p>
+    <p th:if="${status != 404}">Vui lòng thử lại sau ít phút. Nếu lỗi lặp lại, hãy báo cho cửa hàng.</p>
+    <a th:href="@{/}" class="btn btn-primary">Về trang chủ</a>
+    <a th:href="@{/customer/menu}" class="btn btn-outline">Xem menu</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

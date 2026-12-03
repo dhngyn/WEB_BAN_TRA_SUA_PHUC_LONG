@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.productId == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}, 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('products')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <h1 th:text="${form.productId == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm #' + form.productId}">Sản phẩm</h1>
+            <a th:href="@{/admin/products}" class="btn btn-outline">← Danh sách</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/admin/products/save}" th:object="${form}" method="post" enctype="multipart/form-data"
+              class="card form product-form" novalidate>
+            <input type="hidden" th:field="*{productId}">
+            <div class="form-grid">
+                <div>
+                    <label>Tên sản phẩm *
+                        <input type="text" th:field="*{productName}" maxlength="150" required>
+                        <small class="field-error" th:errors="*{productName}"></small>
+                    </label>
+                    <label>Danh mục *
+                        <select th:field="*{categoryId}" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="c : ${categories}" th:value="${c.categoryId}"
+                                    th:text="${c.categoryName} + (${c.isActive} ? '' : ' (đang ẩn)')">Danh mục</option>
+                        </select>
+                        <small class="field-error" th:errors="*{categoryId}"></small>
+                    </label>
+                    <label>Giá (đ) *
+                        <input type="number" th:field="*{price}" min="0" step="1000" required>
+                        <small class="field-error" th:errors="*{price}"></small>
+                    </label>
+                    <label>Mô tả
+                        <textarea th:field="*{description}" rows="3" maxlength="1000"></textarea>
+                        <small class="field-error" th:errors="*{description}"></small>
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" th:field="*{isAvailable}"> Đang bán (bỏ chọn để ẩn món)
+                    </label>
+                </div>
+                <div>
+                    <label>Đường dẫn ảnh
+                        <input type="text" th:field="*{imageUrl}" maxlength="500" placeholder="/images/products/ten-anh.svg hoặc https://...">
+                        <small class="field-error" th:errors="*{imageUrl}"></small>
+                    </label>
+                    <label>Hoặc tải ảnh lên (JPG, PNG, WEBP, GIF - tối đa 2MB)
+                        <input type="file" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" id="imageFile">
+                    </label>
+                    <div class="image-preview">
+                        <img id="imagePreview" alt="Xem trước ảnh"
+                             th:src="${form.imageUrl != null and form.imageUrl != '' ? form.imageUrl : '/images/default-drink.svg'}"
+                             onerror="this.onerror=null;this.src='/images/default-drink.svg'">
+                    </div>
+                    <p class="muted small">Để trống ảnh thì trang khách dùng ảnh mặc định.</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{/admin/products}" class="btn btn-outline">Hủy</a>
+                <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

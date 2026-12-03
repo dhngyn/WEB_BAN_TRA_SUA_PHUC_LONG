@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập', 'customer')}"></head>
+<body class="customer">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section auth-page">
+    <div class="card auth-card">
+        <h1>Đăng nhập</h1>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="alert alert-error" th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa.</div>
+        <form th:action="@{/login}" method="post" class="form">
+            <label>Tên đăng nhập
+                <input type="text" name="username" required autofocus autocomplete="username">
+            </label>
+            <label>Mật khẩu
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+        </form>
+        <p class="muted center">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký</a></p>
+        <details class="demo-accounts">
+            <summary>Tài khoản dùng thử</summary>
+            <ul>
+                <li><code>admin / Admin@123</code> – Quản lý</li>
+                <li><code>staff / Staff@123</code> – Nhân viên</li>
+                <li><code>user / User@123</code> – Khách hàng</li>
+            </ul>
+        </details>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

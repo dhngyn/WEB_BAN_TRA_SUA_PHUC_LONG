@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký', 'customer')}"></head>
+<body class="customer">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section auth-page">
+    <div class="card auth-card wide">
+        <h1>Đăng ký tài khoản</h1>
+        <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+            <div class="form-row two">
+                <label>Tên đăng nhập *
+                    <input type="text" th:field="*{username}" required autocomplete="username">
+                    <small class="field-error" th:errors="*{username}"></small>
+                </label>
+                <label>Họ tên *
+                    <input type="text" th:field="*{fullName}" required autocomplete="name">
+                    <small class="field-error" th:errors="*{fullName}"></small>
+                </label>
+            </div>
+            <div class="form-row two">
+                <label>Mật khẩu *
+                    <input type="password" th:field="*{password}" required autocomplete="new-password">
+                    <small class="field-error" th:errors="*{password}"></small>
+                </label>
+                <label>Nhập lại mật khẩu *
+                    <input type="password" th:field="*{confirmPassword}" required autocomplete="new-password">
+                    <small class="field-error" th:errors="*{confirmPassword}"></small>
+                </label>
+            </div>
+            <div class="form-row two">
+                <label>Số điện thoại *
+                    <input type="tel" th:field="*{phone}" required autocomplete="tel">
+                    <small class="field-error" th:errors="*{phone}"></small>
+                </label>
+                <label>Email
+                    <input type="email" th:field="*{email}" autocomplete="email">
+                    <small class="field-error" th:errors="*{email}"></small>
+                </label>
+            </div>
+            <label class="form-row">Địa chỉ mặc định
+                <textarea th:field="*{address}" rows="2"></textarea>
+                <small class="field-error" th:errors="*{address}"></small>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Đăng ký</button>
+        </form>
+        <p class="muted center">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

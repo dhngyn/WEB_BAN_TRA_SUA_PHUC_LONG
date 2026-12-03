@@ -1,0 +1,10 @@
+target/
+build/
+bin/
+.vscode/
+.settings/
+.classpath
+.project
+*.class
+*.war
+*.jar

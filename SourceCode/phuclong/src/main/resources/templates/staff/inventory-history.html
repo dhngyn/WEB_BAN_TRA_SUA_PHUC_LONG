@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lịch sử phiếu kho', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('inventory')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1>Lịch sử phiếu kho</h1>
+                <p class="muted" th:text="'Mới nhất trước, hiển thị tối đa ' + ${limit} + ' phiếu.'">Mới nhất trước</p>
+            </div>
+            <a th:href="@{/staff/inventory}" class="btn btn-outline">← Về kho nguyên liệu</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/staff/inventory/history}" method="get" class="filter-bar">
+            <label>Nguyên liệu
+                <select name="ingredientId">
+                    <option value="">Tất cả</option>
+                    <option th:each="i : ${ingredients}" th:value="${i.ingredientId}" th:text="${i.ingredientName}"
+                            th:selected="${ingredientId != null and ingredientId == i.ingredientId}">Hồng trà</option>
+                </select>
+            </label>
+            <label>Loại phiếu
+                <select name="type">
+                    <option value="">Tất cả</option>
+                    <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}"
+                            th:selected="${type == t.name()}">Nhập kho</option>
+                </select>
+            </label>
+            <label>Từ ngày <input type="date" name="from" th:value="${from}"></label>
+            <label>Đến ngày <input type="date" name="to" th:value="${to}"></label>
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a th:href="@{/staff/inventory/history}" class="btn btn-link">Xóa lọc</a>
+        </form>
+
+        <div class="card table-wrap">
+            <table class="table">
+                <thead><tr><th>Thời gian</th><th>Loại</th><th>Nguyên liệu</th><th class="num">Số lượng</th>
+                    <th class="num">Tồn sau</th><th>Đơn / NCC</th><th>Lý do</th><th>Người lập</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="8" class="empty-state">Chưa có phiếu kho phù hợp.</td></tr>
+                <tr th:each="t : ${transactions}">
+                    <td class="small" th:text="${#temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+                    <td><span class="badge" th:classappend="'tx-' + ${t.transactionType.name()}" th:text="${t.transactionType.label}">Nhập kho</span></td>
+                    <td th:text="${t.ingredient.ingredientName}">Hồng trà</td>
+                    <td class="num">
+                        <strong th:classappend="${t.quantity.signum() > 0} ? 'qty-plus' : 'qty-minus'"
+                                th:text="(${t.quantity.signum() > 0} ? '+' : '') + ${#numbers.formatDecimal(t.quantity, 1, 'POINT', 2, 'COMMA').replaceAll(',00$', '')}">+100</strong>
+                        <small th:text="${t.ingredient.unit}">g</small>
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(t.stockAfter, 1, 'POINT', 2, 'COMMA').replaceAll(',00$', '')}">100</td>
+                    <td class="small">
+                        <a th:if="${t.order != null}" th:href="@{/staff/orders} + '#' + ${t.order.orderId}"
+                           th:text="'Đơn #' + ${t.order.orderId}">Đơn #1</a>
+                        <span th:if="${t.supplier != null}" th:text="${t.supplier.supplierName}">NCC</span>
+                        <span th:if="${t.unitCost != null}" class="muted"
+                              th:text="' • ' + ${#numbers.formatDecimal(t.unitCost, 1, 'POINT', 0, 'COMMA')} + 'đ/' + ${t.ingredient.unit}"></span>
+                    </td>
+                    <td class="small" th:text="${t.reason}">Lý do</td>
+                    <td class="small" th:text="${t.createdBy}">admin</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

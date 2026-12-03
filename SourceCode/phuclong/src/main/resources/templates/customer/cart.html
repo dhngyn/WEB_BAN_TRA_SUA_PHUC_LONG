@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giỏ hàng', 'customer')}"></head>
+<body class="customer" data-page="cart">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main class="container section">
+    <h1>Giỏ hàng</h1>
+    <div id="cartMessage"></div>
+    <div class="cart-layout">
+        <!-- cart.js render các dòng món; giá được tính lại bằng POST /api/orders/preview -->
+        <div class="cart-items" id="cartItems"><div class="loading">Đang tải giỏ hàng...</div></div>
+        <aside class="cart-summary card">
+            <h3>Tạm tính</h3>
+            <div class="summary-row"><span>Số ly</span><strong id="cartQty">0</strong></div>
+            <div class="summary-row total"><span>Tổng cộng</span><strong id="cartTotal">0đ</strong></div>
+            <p class="muted small">Giá do hệ thống tính theo menu hiện tại. Phí giao (nếu có) cửa hàng sẽ báo khi xác nhận đơn.</p>
+            <a th:href="@{/customer/checkout}" class="btn btn-primary btn-block" id="goCheckout">Tiến hành đặt hàng</a>
+            <a th:href="@{/customer/menu}" class="btn btn-outline btn-block">Chọn thêm món</a>
+            <button type="button" class="btn btn-link btn-block" id="clearCart">Xóa toàn bộ giỏ</button>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

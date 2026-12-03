@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý đơn hàng', 'admin')}"></head>
+<body class="staff" data-page="orders" th:attr="data-initial-status=${initialStatus}">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('orders')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1>Đơn hàng</h1>
+                <p class="muted">Tự làm mới mỗi 15 giây • <span id="lastRefresh">--:--</span></p>
+            </div>
+            <button type="button" class="btn btn-outline" id="refreshBtn">↻ Làm mới</button>
+        </div>
+
+        <!-- Bộ lọc trạng thái -->
+        <div class="status-tabs" id="statusTabs">
+            <button type="button" data-status="" class="tab active">Tất cả</button>
+            <button type="button" data-status="PENDING" class="tab">Chờ xác nhận</button>
+            <button type="button" data-status="CONFIRMED" class="tab">Đã xác nhận</button>
+            <button type="button" data-status="PREPARING" class="tab">Đang pha chế</button>
+            <button type="button" data-status="READY" class="tab">Sẵn sàng</button>
+            <button type="button" data-status="DELIVERING" class="tab">Đang giao</button>
+            <button type="button" data-status="COMPLETED" class="tab">Hoàn tất</button>
+            <button type="button" data-status="CANCELLED" class="tab">Đã hủy</button>
+        </div>
+        <form class="filter-bar" id="filterForm" onsubmit="return false;">
+            <label>Ngày đặt <input type="date" name="date"></label>
+            <label>Tìm kiếm <input type="search" name="keyword" placeholder="Mã đơn, tên, SĐT"></label>
+            <button type="button" class="btn btn-sm btn-outline" id="clearFilter">Xóa lọc</button>
+        </form>
+        <div id="ordersMessage"></div>
+
+        <div class="orders-layout">
+            <div class="card table-wrap">
+                <table class="table hover">
+                    <thead>
+                    <tr><th>Mã</th><th>Thời gian</th><th>Khách hàng</th><th>Món</th><th>Hình thức</th>
+                        <th class="num">Tổng tiền</th><th>Trạng thái</th></tr>
+                    </thead>
+                    <tbody id="ordersBody"><tr><td colspan="7" class="loading">Đang tải...</td></tr></tbody>
+                </table>
+            </div>
+            <!-- Vùng chi tiết đơn -->
+            <aside class="card order-detail" id="orderDetail">
+                <p class="muted">Chọn một đơn để xem chi tiết.</p>
+            </aside>
+        </div>
+    </main>
+</div>
+
+<!-- Hộp thoại hủy đơn -->
+<div class="modal" id="cancelModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog small" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
+        <h3>Hủy đơn <span data-order-label></span></h3>
+        <form id="cancelForm" class="form">
+            <label>Lý do hủy *
+                <select name="preset">
+                    <option value="Hết nguyên liệu">Hết nguyên liệu</option>
+                    <option value="Khách yêu cầu hủy">Khách yêu cầu hủy</option>
+                    <option value="Không liên lạc được khách">Không liên lạc được khách</option>
+                    <option value="Ngoài khu vực giao hàng">Ngoài khu vực giao hàng</option>
+                    <option value="Giao hàng thất bại">Giao hàng thất bại</option>
+                    <option value="">Lý do khác...</option>
+                </select>
+            </label>
+            <label>Ghi chú thêm
+                <textarea name="reason" rows="2" maxlength="500"></textarea>
+            </label>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-close>Đóng</button>
+                <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Hộp thoại bàn giao cho đơn vị giao hàng -->
+<div class="modal" id="deliveryModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog small" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
+        <h3>Giao đơn <span data-order-label></span></h3>
+        <form id="deliveryForm" class="form">
+            <label>Đơn vị giao hàng *
+                <select name="partnerId" required></select>
+            </label>
+            <label>Mã vận đơn (nếu có)
+                <input type="text" name="trackingCode" maxlength="50">
+            </label>
+            <label>Phí giao (đ)
+                <input type="number" name="shippingFee" min="0" step="1000" value="0">
+            </label>
+            <p class="muted small">Hệ thống chỉ ghi nhận thủ công, không gửi đơn sang ứng dụng của đối tác.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-close>Đóng</button>
+                <button type="submit" class="btn btn-primary">Bàn giao</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toastHost" class="toast-host"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/staff.js}"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Không có quyền truy cập', 'customer')}"></head>
+<body class="customer">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+<main class="container section error-page">
+    <div class="error-code">403</div>
+    <h1>Bạn không có quyền truy cập trang này</h1>
+    <p>Trang này chỉ dành cho tài khoản có quyền phù hợp, hoặc phiên làm việc đã hết hạn.</p>
+    <a th:href="@{/}" class="btn btn-primary">Về trang chủ</a>
+    <a th:href="@{/login}" class="btn btn-outline">Đăng nhập tài khoản khác</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

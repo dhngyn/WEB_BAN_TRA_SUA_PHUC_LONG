@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Công thức pha chế', 'admin')}"></head>
+<body class="staff">
+<div class="staff-layout">
+    <aside th:replace="~{fragments/layout :: staffSidebar('products')}"></aside>
+    <main class="staff-main">
+        <div class="page-head">
+            <div>
+                <h1 th:text="'Công thức: ' + ${product.productName}">Công thức</h1>
+                <p class="muted">Định lượng cho <strong>1 ly</strong> theo từng size. Để trống ô = size đó không dùng nguyên liệu này.
+                    Nguyên liệu của topping cấu hình ở trang Size, topping.</p>
+            </div>
+            <a th:href="@{/admin/products}" class="btn btn-outline">← Danh sách món</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/admin/products/{id}/recipe(id=${product.productId})}" th:object="${form}" method="post" class="card form">
+            <div class="table-wrap">
+                <table class="table recipe-table">
+                    <thead>
+                    <tr>
+                        <th>Nguyên liệu</th>
+                        <th th:each="s : ${sizes}" class="num">
+                            <span th:text="'Size ' + ${s.sizeName}">Size M</span>
+                            <small th:if="${!s.isActive}" class="muted">(đang tắt)</small>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row, st : *{rows}">
+                        <td>
+                            <select th:name="|rows[${st.index}].ingredientId|">
+                                <option value="">-- Chọn nguyên liệu --</option>
+                                <option th:each="i : ${ingredients}" th:value="${i.ingredientId}"
+                                        th:selected="${row.ingredientId != null and row.ingredientId == i.ingredientId}"
+                                        th:text="${i.ingredientName} + ' (' + ${i.unit} + ')' + (${i.isActive} ? '' : ' - ngừng dùng')">Hồng trà (g)</option>
+                            </select>
+                        </td>
+                        <td th:each="s : ${sizes}" class="num">
+                            <input type="number" min="0" step="0.01" class="qty-input"
+                                   th:name="|rows[${st.index}].quantities[${s.sizeId}]|"
+                                   th:value="${row.quantities[s.sizeId]}">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted small">Muốn thêm nhiều nguyên liệu hơn: bấm Lưu, trang sẽ có thêm dòng trống. Muốn bỏ 1 nguyên liệu: chọn "-- Chọn nguyên liệu --" và xóa số.</p>
+            <div class="form-actions">
+                <a th:href="@{/admin/products}" class="btn btn-outline">Hủy</a>
+                <button type="submit" class="btn btn-primary">Lưu công thức</button>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

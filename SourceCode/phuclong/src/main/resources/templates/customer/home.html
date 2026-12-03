@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trang chủ', 'customer')}"></head>
+<body class="customer">
+<header th:replace="~{fragments/layout :: customerHeader}"></header>
+
+<main>
+    <!-- Banner -->
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <span class="eyebrow">Trà • Cà phê • Trà sữa</span>
+                <h1>Thơm vị trà, <br>đặt món chỉ trong 1 phút</h1>
+                <p>Chọn size, mức đá, mức đường và topping theo ý thích. Cửa hàng xác nhận và pha chế ngay khi nhận đơn.</p>
+                <div class="hero-actions">
+                    <a th:href="@{/customer/menu}" class="btn btn-primary btn-lg">Xem menu &amp; đặt món</a>
+                    <a th:href="@{/customer/orders/track}" class="btn btn-outline btn-lg">Tra cứu đơn</a>
+                </div>
+                <p class="alert alert-info" th:if="${param.logout}">Bạn đã đăng xuất.</p>
+            </div>
+            <div class="hero-art">
+                <img th:src="@{/images/hero-cups.svg}" alt="Minh họa ly trà sữa">
+            </div>
+        </div>
+    </section>
+
+    <!-- Danh mục (lấy từ DB) -->
+    <section class="container section">
+        <h2 class="section-title">Danh mục</h2>
+        <div class="category-grid">
+            <a th:each="c : ${categories}" th:href="@{/customer/menu(categoryId=${c.categoryId})}" class="category-card">
+                <strong th:text="${c.categoryName}">Danh mục</strong>
+                <small th:text="${c.description}">Mô tả</small>
+            </a>
+            <p th:if="${#lists.isEmpty(categories)}" class="empty-state">Chưa có danh mục nào.</p>
+        </div>
+    </section>
+
+    <!-- Món nổi bật (lấy từ DB) -->
+    <section class="container section">
+        <div class="section-head">
+            <h2 class="section-title">Món được yêu thích</h2>
+            <a th:href="@{/customer/menu}">Xem tất cả →</a>
+        </div>
+        <div class="product-grid">
+            <article th:each="p : ${featured}" class="product-card">
+                <a th:href="@{/customer/products/{id}(id=${p.productId})}" class="product-thumb">
+                    <img th:src="${p.imageUrl}" th:alt="${p.productName}" loading="lazy"
+                         onerror="this.onerror=null;this.src='/images/default-drink.svg'">
+                </a>
+                <div class="product-body">
+                    <span class="product-cat" th:text="${p.categoryName}">Danh mục</span>
+                    <h3 th:text="${p.productName}">Tên món</h3>
+                    <p class="product-desc" th:text="${p.description}">Mô tả</p>
+                    <div class="product-foot">
+                        <span class="price" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                        <a th:href="@{/customer/products/{id}(id=${p.productId})}" class="btn btn-primary btn-sm">Chọn món</a>
+                    </div>
+                </div>
+            </article>
+            <p th:if="${#lists.isEmpty(featured)}" class="empty-state">Hiện chưa có sản phẩm nào đang bán.</p>
+        </div>
+    </section>
+
+    <section class="container section how-it-works">
+        <h2 class="section-title">Đặt món thế nào?</h2>
+        <ol class="steps">
+            <li><strong>Chọn món</strong><span>Chọn size, đá, đường, topping.</span></li>
+            <li><strong>Kiểm tra giỏ</strong><span>Giá được hệ thống tính lại chính xác.</span></li>
+            <li><strong>Gửi đơn</strong><span>Nhập tên, số điện thoại, địa chỉ.</span></li>
+            <li><strong>Theo dõi</strong><span>Tra cứu trạng thái bằng mã đơn.</span></li>
+        </ol>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>
